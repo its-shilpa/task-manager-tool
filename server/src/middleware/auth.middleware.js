@@ -25,6 +25,7 @@ export async function authenticate(req, res, next) {
         message: 'Invalid or inactive account.',
       });
     }
+    
 
     // Use current database values, not potentially outdated
     // role or company information from the JWT.
