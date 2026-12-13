@@ -15,6 +15,7 @@ const cookieOptions = {
   path: '/',
 };
 
+
 const ACCESS_TOKEN_MAX_AGE = 15 * 60 * 1000;
 
 // Safe user information to send to React.
