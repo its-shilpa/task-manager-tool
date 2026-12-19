@@ -1,16 +1,12 @@
 import { useLayoutEffect, useRef, useState } from 'react'
-import { Navigate, useNavigate } from 'react-router-dom'
+import { Navigate, useLocation } from 'react-router-dom'
 import gsap from 'gsap'
 import { useAuth } from '../context/AuthProvider'
 import { prefersReducedMotion } from '../utils/motion'
+import { Field } from '../components/ui/Form'
 import Logo from '../components/ui/Logo'
 import StatusBadge from '../components/ui/StatusBadge'
 import ThemeToggle from '../components/ui/ThemeToggle'
-
-const DEMO_ACCOUNTS = [
-  { label: 'Admin', email: 'admin@example.com', password: 'admin123' },
-  { label: 'Employee', email: 'shilpa@example.com', password: 'shilpa123' },
-]
 
 const PREVIEW_ROWS = [
   { title: 'Design login screen', status: 'completed' },
@@ -20,12 +16,13 @@ const PREVIEW_ROWS = [
 
 export default function Login() {
   const { currentUser, login } = useAuth()
-  const navigate = useNavigate()
+  const location = useLocation()
   const scope = useRef(null)
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
 
   // The one big animation of the app: the login screen building itself
   useLayoutEffect(() => {
@@ -41,27 +38,19 @@ export default function Login() {
     return () => ctx.revert()
   }, [])
 
-  // Already logged in? Go straight to the right dashboard.
-  if (currentUser) {
-    return <Navigate to={currentUser.role === 'admin' ? '/admin' : '/employee'} replace />
-  }
+  // Logged in (now or already): go to the page they wanted, or to the dashboard.
+  if (currentUser) return <Navigate to={location.state?.from || '/'} replace />
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault()
-    const result = login(email, password)
-
-    if (!result.ok) {
-      setError(result.error)
-      return
-    }
-
-    navigate(result.user.role === 'admin' ? '/admin' : '/employee', { replace: true })
-  }
-
-  const fillDemo = (account) => {
-    setEmail(account.email)
-    setPassword(account.password)
+    setBusy(true)
     setError('')
+    try {
+      await login(email, password)
+    } catch (problem) {
+      setError(problem.message)
+      setBusy(false)
+    }
   }
 
   return (
@@ -99,7 +88,7 @@ export default function Login() {
           </div>
         </div>
 
-        <p className="relative text-sm text-white/60">Demo build. Data is saved in your browser only.</p>
+        <p className="relative text-sm text-white/60">One workspace for your whole company.</p>
       </section>
 
       {/* Right: form */}
@@ -112,40 +101,27 @@ export default function Login() {
           <Logo className="mb-8 lg:hidden" />
 
           <h2 className="gradient-text text-3xl font-extrabold tracking-tight sm:text-4xl">Welcome back</h2>
-          <p className="mt-2 text-muted">Log in to see your tasks.</p>
+          <p className="mt-2 text-muted">Log in with the account you got from your admin.</p>
 
-          <form onSubmit={handleSubmit} className="card mt-8 space-y-5 p-6 sm:p-7" noValidate>
-            <div>
-              <label htmlFor="email" className="mb-1.5 block text-sm font-semibold">
-                Email
-              </label>
-              <input
-                id="email"
-                type="email"
-                autoComplete="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@company.com"
-                className="field"
-                required
-              />
-            </div>
-
-            <div>
-              <label htmlFor="password" className="mb-1.5 block text-sm font-semibold">
-                Password
-              </label>
-              <input
-                id="password"
-                type="password"
-                autoComplete="current-password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Your password"
-                className="field"
-                required
-              />
-            </div>
+          <form onSubmit={handleSubmit} className="card mt-8 space-y-5 p-6 sm:p-7">
+            <Field
+              label="Email"
+              type="email"
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@company.com"
+              required
+            />
+            <Field
+              label="Password"
+              type="password"
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Your password"
+              required
+            />
 
             {error && (
               <p role="alert" className="rounded-xl bg-rose-500/10 px-3 py-2 text-sm font-medium text-rose-600 dark:text-rose-300">
@@ -153,26 +129,12 @@ export default function Login() {
               </p>
             )}
 
-            <button type="submit" className="btn-gradient w-full py-3">
-              Log in
+            <button type="submit" disabled={busy} className="btn-gradient w-full py-3">
+              {busy ? 'Logging in...' : 'Log in'}
             </button>
           </form>
 
-          <div className="mt-6 text-sm text-muted">
-            <p>Want to look around? Fill in a demo account:</p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {DEMO_ACCOUNTS.map((account) => (
-                <button
-                  key={account.label}
-                  type="button"
-                  onClick={() => fillDemo(account)}
-                  className="btn-ghost"
-                >
-                  {account.label}
-                </button>
-              ))}
-            </div>
-          </div>
+          <p className="mt-6 text-sm text-muted">Forgot your password? Ask your company admin for a new one.</p>
         </div>
       </section>
     </div>

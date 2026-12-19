@@ -1,0 +1,24 @@
+# Render Blueprint: one free web service that serves the React app AND the API.
+# One address means the login cookie is first-party and no CORS is needed.
+services:
+  - type: web
+    name: taskflow
+    runtime: node
+    plan: free
+    # vite is a devDependency, so it must be included for the build
+    buildCommand: npm ci --include=dev && npm run build && npm ci --prefix server --omit=dev
+    # New database migrations are applied before every start (finished ones are skipped)
+    startCommand: npm run migrate --prefix server && npm start --prefix server
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: JWT_EXPIRES_IN
+        value: 15m
+      - key: JWT_SECRET
+        generateValue: true
+      # Render asks for this value. Never write it into this file.
+      - key: DATABASE_URL
+        sync: false

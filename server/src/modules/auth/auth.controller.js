@@ -1,132 +1,74 @@
-
+import pool from '../../config/db.js'
+import { badRequest, HttpError } from '../../utils/http.js'
+import { newPassword } from '../../utils/validate.js'
+import { disconnectUser } from '../live/hub.js'
 import {
+  endSession,
   findUserByEmail,
   findUserById,
+  savePassword,
+  startSession,
   verifyPassword,
-  generateAccessToken,
-} from './auth.service.js';
-
-const isProduction = process.env.NODE_ENV === 'production';
-
-const cookieOptions = {
-  httpOnly: true,
-  secure: isProduction,
-  sameSite: 'lax',
-  path: '/',
-};
-
-const ACCESS_TOKEN_MAX_AGE = 15 * 60 * 1000;
+} from './auth.service.js'
 
 // Safe user information to send to React.
-function formatUser(user) {
-  return {
-    id: user.id,
-    name: user.name,
-    email: user.email,
-    role: user.role,
-    companyId: user.company_id,
-    position: user.position,
-  };
-}
+const formatUser = (user) => ({
+  id: user.id,
+  name: user.name,
+  email: user.email,
+  role: user.role,
+  position: user.position,
+  companyId: user.company_id,
+  companyName: user.company_name,
+  mustChangePassword: user.must_change_password,
+  leadRole: user.lead_role,
+})
 
 // POST /api/auth/login
 export async function login(req, res) {
-  const { email, password } = req.body || {};
+  const { email, password } = req.body || {}
 
-  if (
-    typeof email !== 'string' ||
-    typeof password !== 'string' ||
-    !email.trim() ||
-    !password
-  ) {
-    return res.status(400).json({
-      success: false,
-      message: 'Email and password are required.',
-    });
+  if (typeof email !== 'string' || typeof password !== 'string' || !email.trim() || !password) {
+    throw badRequest('Email and password are required.')
   }
 
-  try {
-    const normalizedEmail = email.trim().toLowerCase();
+  const user = await findUserByEmail(email.trim().toLowerCase())
+  const passwordMatches = await verifyPassword(password, user?.password_hash)
 
-    const user = await findUserByEmail(normalizedEmail);
-
-    // Use the same response for unknown, inactive and wrong-password
-    // accounts to avoid revealing which emails are registered.
-    if (!user || !user.is_active) {
-      return res.status(401).json({
-        success: false,
-        message: 'Invalid email or password.',
-      });
-    }
-
-    const passwordMatches = await verifyPassword(
-      password,
-      user.password_hash
-    );
-
-    if (!passwordMatches) {
-      return res.status(401).json({
-        success: false,
-        message: 'Invalid email or password.',
-      });
-    }
-
-    const accessToken = generateAccessToken(user);
-
-    res.cookie('taskflow_access_token', accessToken, {
-      ...cookieOptions,
-      maxAge: ACCESS_TOKEN_MAX_AGE,
-    });
-
-    return res.status(200).json({
-      success: true,
-      message: 'Login successful.',
-      user: formatUser(user),
-    });
-  } catch (error) {
-    console.error('Login error:', error.message);
-
-    return res.status(500).json({
-      success: false,
-      message: 'Unable to log in. Please try again.',
-    });
+  // Same answer for unknown, blocked and wrong-password accounts, to avoid
+  // revealing which emails are registered.
+  if (!user || !user.can_log_in || !passwordMatches) {
+    throw new HttpError(401, 'Invalid email or password.')
   }
+
+  startSession(res, user)
+  res.json({ success: true, user: formatUser(user) })
 }
 
 // POST /api/auth/logout
 export function logout(req, res) {
-  res.clearCookie('taskflow_access_token', cookieOptions);
-
-  return res.status(200).json({
-    success: true,
-    message: 'Logged out successfully.',
-  });
+  endSession(res)
+  res.json({ success: true })
 }
 
 // GET /api/auth/me
 export async function getCurrentUser(req, res) {
-  try {
-    const user = await findUserById(req.user.id);
+  res.json({ success: true, user: formatUser(await findUserById(req.user.id)) })
+}
 
-    if (!user || !user.is_active) {
-      res.clearCookie('taskflow_access_token', cookieOptions);
+// POST /api/auth/change-password
+export async function changePassword(req, res) {
+  const { currentPassword, newPassword: next } = req.body || {}
+  const password = newPassword(next)
+  const user = await findUserById(req.user.id)
 
-      return res.status(401).json({
-        success: false,
-        message: 'Your session is no longer valid.',
-      });
-    }
-
-    return res.status(200).json({
-      success: true,
-      user: formatUser(user),
-    });
-  } catch (error) {
-    console.error('Current user error:', error.message);
-
-    return res.status(500).json({
-      success: false,
-      message: 'Unable to retrieve user information.',
-    });
+  if (typeof currentPassword !== 'string' || !(await verifyPassword(currentPassword, user.password_hash))) {
+    throw badRequest('Your current password is not correct.')
   }
+  if (password === currentPassword) throw badRequest('Choose a password you have not used before.')
+
+  // Logs out every other device, then starts a fresh session on this one.
+  startSession(res, await savePassword(pool, user.id, password, false))
+  disconnectUser(user.id)
+  res.json({ success: true, user: { ...formatUser(user), mustChangePassword: false } })
 }

@@ -14,6 +14,9 @@ async function runMigrations() {
   try {
     await client.query('BEGIN')
 
+    // Only one migration run at a time, even if two deploys overlap.
+    await client.query('SELECT pg_advisory_xact_lock(727001)')
+
     await client.query(`
       CREATE TABLE IF NOT EXISTS schema_migrations (
         id SERIAL PRIMARY KEY,

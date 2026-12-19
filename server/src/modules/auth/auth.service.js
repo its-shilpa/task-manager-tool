@@ -1,82 +1,97 @@
+import { randomBytes } from 'node:crypto'
+import bcrypt from 'bcryptjs'
+import jwt from 'jsonwebtoken'
+import pool from '../../config/db.js'
 
-import bcrypt from 'bcryptjs';
-import jwt from 'jsonwebtoken';
-import pool from '../../config/db.js';
+const JWT_SECRET = process.env.JWT_SECRET
+const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '15m'
 
-const JWT_SECRET = process.env.JWT_SECRET;
-const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '15m';
+// However active someone is, they log in again after this many seconds.
+const MAX_SESSION_SECONDS = 12 * 60 * 60
 
 if (!JWT_SECRET || JWT_SECRET.length < 32) {
-  throw new Error('JWT_SECRET must be configured with at least 32 characters.');
+  throw new Error('JWT_SECRET must be configured with at least 32 characters.')
 }
 
-// Find a user by email.
+const COOKIE_NAME = 'taskflow_access_token'
+const cookieOptions = {
+  httpOnly: true, // JavaScript in the browser cannot read it
+  secure: process.env.NODE_ENV === 'production', // HTTPS only on Render
+  sameSite: 'lax', // other websites cannot send it with their requests
+  path: '/',
+}
+
+// can_log_in is false when the person OR their whole company is blocked.
+// lead_role is the highest role the person has in any team.
+const USER_SELECT = `
+  SELECT u.id, u.company_id, u.name, u.email, u.password_hash, u.role, u.position,
+         u.must_change_password, u.token_version, c.name AS company_name,
+         (u.is_active AND (u.role = 'super_admin' OR c.status = 'active')) AS can_log_in,
+         (SELECT MIN(m.role) FROM team_members m
+            JOIN teams t ON t.id = m.team_id AND NOT t.is_archived
+           WHERE m.user_id = u.id AND m.role IN ('manager', 'team_lead')) AS lead_role
+    FROM users u
+    LEFT JOIN companies c ON c.id = u.company_id`
+
 export async function findUserByEmail(email) {
-  const result = await pool.query(
-    `SELECT
-      id,
-      company_id,
-      name,
-      email,
-      password_hash,
-      role,
-      position,
-      is_active
-     FROM users
-     WHERE email = $1
-     LIMIT 1`,
-    [email]
-  );
-
-  return result.rows[0] || null;
+  const { rows } = await pool.query(`${USER_SELECT} WHERE u.email = $1`, [email])
+  return rows[0] || null
 }
 
-// Verify the submitted password.
-export async function verifyPassword(password, passwordHash) {
-  return bcrypt.compare(password, passwordHash);
+export async function findUserById(id) {
+  const { rows } = await pool.query(`${USER_SELECT} WHERE u.id = $1`, [id])
+  return rows[0] || null
 }
 
-// Create a signed JWT.
-export function generateAccessToken(user) {
-  return jwt.sign(
-    {
-      role: user.role,
-      companyId: user.company_id,
-    },
-    JWT_SECRET,
-    {
-      subject: user.id,
-      expiresIn: JWT_EXPIRES_IN,
-      issuer: 'taskflow-api',
-      audience: 'taskflow-client',
-    }
-  );
-}
+export const hashPassword = (password) => bcrypt.hash(password, 12)
 
-// Verify an existing JWT.
+// Compare against a dummy hash when the email is unknown, so the answer takes
+// equally long and nobody can find out which emails are registered.
+const dummyHash = bcrypt.hashSync(randomBytes(16).toString('hex'), 12)
+export const verifyPassword = (password, hash) => bcrypt.compare(password, hash || dummyHash)
+
+export const createTemporaryPassword = () => randomBytes(12).toString('base64url')
+
 export function verifyAccessToken(token) {
-  return jwt.verify(token, JWT_SECRET, {
+  const decoded = jwt.verify(token, JWT_SECRET, {
+    algorithms: ['HS256'],
     issuer: 'taskflow-api',
     audience: 'taskflow-client',
-  });
+  })
+  if (!(Date.now() / 1000 - decoded.loginAt < MAX_SESSION_SECONDS)) {
+    throw new Error('Session is too old.')
+  }
+  return decoded
 }
 
-// Retrieve the latest user information from PostgreSQL.
-export async function findUserById(userId) {
-  const result = await pool.query(
-    `SELECT
-      id,
-      company_id,
-      name,
-      email,
-      role,
-      position,
-      is_active
-     FROM users
-     WHERE id = $1
-     LIMIT 1`,
-    [userId]
-  );
+// Create the signed token and store it in the cookie.
+export function startSession(res, user, loginAt = Math.floor(Date.now() / 1000)) {
+  const token = jwt.sign({ ver: user.token_version, loginAt }, JWT_SECRET, {
+    subject: user.id,
+    expiresIn: JWT_EXPIRES_IN,
+    issuer: 'taskflow-api',
+    audience: 'taskflow-client',
+  })
+  const { iat, exp } = jwt.decode(token)
+  res.cookie(COOKIE_NAME, token, { ...cookieOptions, maxAge: (exp - iat) * 1000 })
+}
 
-  return result.rows[0] || null;
+// Someone who is working should not be logged out in the middle of it.
+export function renewSessionIfNeeded(res, user, { iat, exp, loginAt }) {
+  if (Date.now() / 1000 - iat > (exp - iat) / 3) startSession(res, user, loginAt)
+}
+
+export const endSession = (res) => res.clearCookie(COOKIE_NAME, cookieOptions)
+
+// Raising token_version cancels every existing login of this person.
+export async function savePassword(db, userId, password, mustChange) {
+  const { rows } = await db.query(
+    `UPDATE users
+        SET password_hash = $2, must_change_password = $3,
+            token_version = token_version + 1, updated_at = NOW()
+      WHERE id = $1
+      RETURNING id, token_version`,
+    [userId, await hashPassword(password), mustChange]
+  )
+  return rows[0]
 }

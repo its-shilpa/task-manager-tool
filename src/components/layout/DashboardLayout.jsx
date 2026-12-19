@@ -1,18 +1,40 @@
 import { useEffect, useState } from 'react'
-import { NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthProvider'
-import { firstName } from '../../utils/format'
+import { useLive } from '../../context/LiveProvider'
+import useAction from '../../hooks/useAction'
+import { roleLabel } from '../../utils/status'
 import Avatar from '../ui/Avatar'
 import Icon from '../ui/Icon'
 import Logo from '../ui/Logo'
 import ThemeToggle from '../ui/ThemeToggle'
+import NotificationBell from './NotificationBell'
 
-// Shared shell for the admin and employee dashboards:
-// sidebar on large screens, slide-in menu on phones and tablets.
-export default function DashboardLayout({ links }) {
-  const { currentUser, logout } = useAuth()
+// Sidebar links for each role. Add a link here when you add a new page.
+function linksFor({ currentUser, isSuper, isAdmin, company }) {
+  if (currentUser.mustChangePassword) return []
+  return [
+    isSuper && { to: '/companies', label: 'All companies', icon: 'building' },
+    ...(isSuper && !company
+      ? []
+      : [
+          { to: '/dashboard', label: 'Dashboard', icon: 'dashboard' },
+          { to: '/tasks', label: 'Tasks', icon: 'list' },
+          { to: '/teams', label: isAdmin ? 'Teams' : 'My teams', icon: 'layers' },
+          isAdmin && { to: '/people', label: 'People', icon: 'users' },
+          { to: '/chat', label: 'Messages', icon: 'chat', badge: true },
+        ]),
+  ].filter(Boolean)
+}
+
+// Shared shell: sidebar on large screens, slide-in menu on phones and tablets.
+export default function DashboardLayout() {
+  const auth = useAuth()
+  const { currentUser, company, openCompany, logout } = auth
+  const { badges } = useLive()
   const navigate = useNavigate()
   const [menuOpen, setMenuOpen] = useState(false)
+  const [busy, run] = useAction()
 
   // Close the menu with the Escape key and stop the page behind it from scrolling
   useEffect(() => {
@@ -28,12 +50,12 @@ export default function DashboardLayout({ links }) {
     }
   }, [menuOpen])
 
-  const handleLogout = () => {
-    logout()
-    navigate('/login', { replace: true })
-  }
-
   const closeMenu = () => setMenuOpen(false)
+
+  const leaveCompany = () => {
+    navigate('/companies')
+    openCompany(null)
+  }
 
   return (
     <div className="min-h-screen lg:pl-64">
@@ -54,22 +76,16 @@ export default function DashboardLayout({ links }) {
       >
         <div className="flex items-center justify-between px-2 py-2">
           <Logo />
-          <button
-            type="button"
-            onClick={closeMenu}
-            className="btn-ghost h-9 w-9 p-0 lg:hidden"
-            aria-label="Close menu"
-          >
+          <button type="button" onClick={closeMenu} className="btn-ghost h-9 w-9 p-0 lg:hidden" aria-label="Close menu">
             <Icon name="x" className="h-4 w-4" />
           </button>
         </div>
 
-        <nav className="mt-8 flex flex-1 flex-col gap-1" aria-label="Main">
-          {links.map((link) => (
+        <nav className="mt-8 flex flex-1 flex-col gap-1 overflow-y-auto" aria-label="Main">
+          {linksFor(auth).map((link) => (
             <NavLink
               key={link.to}
               to={link.to}
-              end={link.end}
               onClick={closeMenu}
               className={({ isActive }) =>
                 `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition ${
@@ -79,21 +95,26 @@ export default function DashboardLayout({ links }) {
                 }`
               }
             >
-              <Icon name={link.icon} className="h-5 w-5" />
+              <Icon name={link.icon} />
               {link.label}
+              {link.badge && badges.unreadMessages > 0 && (
+                <span className="ml-auto rounded-full bg-rose-600 px-2 py-0.5 text-xs font-bold text-white">
+                  {badges.unreadMessages > 99 ? '99+' : badges.unreadMessages}
+                </span>
+              )}
             </NavLink>
           ))}
         </nav>
 
         <div className="rounded-2xl border border-line bg-surface-2 p-3">
-          <div className="flex items-center gap-3">
+          <Link to="/account" onClick={closeMenu} className="flex items-center gap-3" title="My account">
             <Avatar name={currentUser.name} />
             <div className="min-w-0">
               <p className="truncate text-sm font-bold">{currentUser.name}</p>
-              <p className="truncate text-xs text-muted">{currentUser.position}</p>
+              <p className="truncate text-xs text-muted">{roleLabel(currentUser)}</p>
             </div>
-          </div>
-          <button type="button" onClick={handleLogout} className="btn-ghost mt-3 w-full">
+          </Link>
+          <button type="button" disabled={busy} onClick={() => run(logout)} className="btn-ghost mt-3 w-full">
             <Icon name="logout" className="h-4 w-4" />
             Log out
           </button>
@@ -101,27 +122,33 @@ export default function DashboardLayout({ links }) {
       </aside>
 
       {/* Top bar */}
-      <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-line bg-app/80 px-4 backdrop-blur sm:px-6 lg:px-8">
-        <div className="flex items-center gap-3">
+      <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-line bg-app/80 px-4 backdrop-blur sm:px-6 lg:px-8">
+        <div className="flex min-w-0 items-center gap-3">
           <button
             type="button"
             onClick={() => setMenuOpen(true)}
-            className="btn-ghost h-10 w-10 p-0 lg:hidden"
+            className="btn-ghost h-10 w-10 shrink-0 p-0 lg:hidden"
             aria-label="Open menu"
           >
-            <Icon name="menu" className="h-5 w-5" />
+            <Icon name="menu" />
           </button>
-          <Logo className="lg:hidden" />
-          <p className="hidden text-sm text-muted lg:block">
-            Hello, <span className="font-semibold text-fg">{firstName(currentUser.name)}</span>
-          </p>
+          <p className="truncate font-bold">{company?.name || currentUser.companyName || 'TaskFlow platform'}</p>
+          {company && (
+            <button type="button" onClick={leaveCompany} className="btn-ghost shrink-0 px-3 py-1.5 text-xs">
+              Close company
+            </button>
+          )}
         </div>
 
-        <ThemeToggle />
+        <div className="flex shrink-0 gap-2">
+          {!currentUser.mustChangePassword && <NotificationBell />}
+          <ThemeToggle />
+        </div>
       </header>
 
       <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-        <Outlet />
+        {/* A new key per company, so nothing of the previous one stays on screen */}
+        <Outlet key={company?.id} />
       </main>
     </div>
   )

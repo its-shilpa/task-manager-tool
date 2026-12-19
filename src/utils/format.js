@@ -5,6 +5,15 @@ export const formatDate = (iso) => {
   return date.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
+// "14:05" for today, "3 Mar, 14:05" for older times
+export const formatTime = (timestamp) => {
+  const date = new Date(timestamp)
+  const time = { hour: '2-digit', minute: '2-digit' }
+  return date.toDateString() === new Date().toDateString()
+    ? date.toLocaleTimeString(undefined, time)
+    : date.toLocaleString(undefined, { day: 'numeric', month: 'short', ...time })
+}
+
 // Today as YYYY-MM-DD in the user's local time (used as the min date in the form)
 export const todayISO = () => {
   const d = new Date()

@@ -1,52 +1,80 @@
-import { createContext, useCallback, useContext, useMemo, useState } from 'react'
-import seedUsers from '../data/users.json'
-import { loadJSON, removeKey, saveJSON } from '../utils/storage'
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { api, post, readCompany, saveCompany, setSessionEndHandler } from '../lib/api'
 
 const AuthContext = createContext(null)
-const SESSION_KEY = 'taskflow.session'
+const KEEP_ALIVE_MS = 4 * 60 * 1000
 
-// Demo only: users come from a JSON file and passwords are checked in the browser.
-// A real app checks credentials on a server and never ships passwords to the client.
-const users = seedUsers.map(({ password, ...safeUser }) => ({ ...safeUser, _password: password }))
-const publicUsers = users.map(({ _password, ...safeUser }) => safeUser)
-
+// Who is logged in. The login itself is an httpOnly cookie that JavaScript
+// cannot read, so we always ask the server.
 export default function AuthProvider({ children }) {
-  // We only remember the id of the logged-in user, never the whole object
-  const [sessionId, setSessionId] = useState(() => loadJSON(SESSION_KEY, null))
+  const [currentUser, setCurrentUser] = useState(null)
+  const [status, setStatus] = useState('loading') // loading | ready | offline
+  const [company, setCompany] = useState(readCompany)
 
-  const currentUser = useMemo(
-    () => publicUsers.find((user) => user.id === sessionId) || null,
-    [sessionId]
-  )
+  const openCompany = useCallback((next) => {
+    saveCompany(next)
+    setCompany(next)
+  }, [])
 
-  const employees = useMemo(() => publicUsers.filter((user) => user.role === 'employee'), [])
+  const endSession = useCallback(() => {
+    setCurrentUser(null)
+    openCompany(null)
+  }, [openCompany])
 
-  const getUser = useCallback((id) => publicUsers.find((user) => user.id === id) || null, [])
-
-  const login = useCallback((email, password) => {
-    const match = users.find(
-      (user) => user.email.toLowerCase() === email.trim().toLowerCase() && user._password === password
-    )
-
-    if (!match) {
-      return { ok: false, error: 'Email or password is incorrect.' }
+  const refreshUser = useCallback(async () => {
+    try {
+      setCurrentUser((await api('/auth/me')).user)
+      setStatus('ready')
+    } catch (error) {
+      // 401 means "not logged in". Anything else on the first load: server not reachable.
+      setStatus((now) => (error.status === 401 || now === 'ready' ? 'ready' : 'offline'))
     }
-
-    setSessionId(match.id)
-    saveJSON(SESSION_KEY, match.id)
-    const { _password, ...safeUser } = match
-    return { ok: true, user: safeUser }
   }, [])
 
-  const logout = useCallback(() => {
-    setSessionId(null)
-    removeKey(SESSION_KEY)
+  useEffect(() => {
+    setSessionEndHandler(endSession)
+    refreshUser()
+  }, [endSession, refreshUser])
+
+  // While the app is open, keep the 15-minute login alive (12 hours at most).
+  const userId = currentUser?.id
+  useEffect(() => {
+    if (!userId) return
+    const timer = setInterval(refreshUser, KEEP_ALIVE_MS)
+    return () => clearInterval(timer)
+  }, [userId, refreshUser])
+
+  const login = useCallback(async (email, password) => {
+    const { user } = await post('/auth/login', { email, password })
+    openCompany(null)
+    setCurrentUser(user)
+  }, [openCompany])
+
+  const logout = useCallback(async () => {
+    await post('/auth/logout')
+    endSession()
+  }, [endSession])
+
+  const changePassword = useCallback(async (currentPassword, newPassword) => {
+    const { user } = await post('/auth/change-password', { currentPassword, newPassword })
+    setCurrentUser(user)
   }, [])
 
-  const value = useMemo(
-    () => ({ currentUser, employees, getUser, login, logout }),
-    [currentUser, employees, getUser, login, logout]
-  )
+  const value = useMemo(() => {
+    const isSuper = currentUser?.role === 'super_admin'
+    return {
+      currentUser,
+      status,
+      isSuper,
+      isAdmin: isSuper || currentUser?.role === 'company_admin',
+      company: isSuper ? company : null,
+      openCompany,
+      refreshUser,
+      login,
+      logout,
+      changePassword,
+    }
+  }, [currentUser, status, company, openCompany, refreshUser, login, logout, changePassword])
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

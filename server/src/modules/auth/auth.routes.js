@@ -1,36 +1,34 @@
+import { Router } from 'express'
+import rateLimit, { ipKeyGenerator } from 'express-rate-limit'
+import { authenticate } from '../../middleware/auth.middleware.js'
+import { changePassword, getCurrentUser, login, logout } from './auth.controller.js'
 
-import { Router } from 'express';
-import rateLimit from 'express-rate-limit';
+const router = Router()
 
-import {
-  login,
-  logout,
-  getCurrentUser,
-} from './auth.controller.js';
+// Only FAILED attempts count.
+const limiter = (limit, keyGenerator) =>
+  rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit,
+    keyGenerator,
+    skipSuccessfulRequests: true,
+    standardHeaders: 'draft-7',
+    legacyHeaders: false,
+    message: { success: false, message: 'Too many attempts. Please try again in 15 minutes.' },
+  })
 
-import { authenticate } from '../../middleware/auth.middleware.js';
+// 10 wrong passwords per account, and 100 per address for guessing many accounts.
+// A whole office often shares one address, so the second limit is higher.
+const perAddress = limiter(100, (req) => ipKeyGenerator(req.ip))
+const perAccount = limiter(
+  10,
+  (req) => `${ipKeyGenerator(req.ip)}|${String(req.body?.email).trim().toLowerCase().slice(0, 255)}`
+)
+const perUser = limiter(10, (req) => req.user.id)
 
-const router = Router();
+router.post('/login', perAddress, perAccount, login)
+router.post('/logout', logout)
+router.get('/me', authenticate, getCurrentUser)
+router.post('/change-password', authenticate, perUser, changePassword)
 
-// Limit repeated login attempts.
-const loginLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  limit: 10,
-  standardHeaders: 'draft-7',
-  legacyHeaders: false,
-  message: {
-    success: false,
-    message: 'Too many login attempts. Please try again later.',
-  },
-});
-
-// Public route.
-router.post('/login', loginLimiter, login);
-
-// Protected route.
-router.post('/logout', authenticate, logout);
-
-// Protected route.
-router.get('/me', authenticate, getCurrentUser);
-
-export default router;
+export default router

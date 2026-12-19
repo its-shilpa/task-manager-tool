@@ -5,7 +5,7 @@ import './index.css'
 import App from './App.jsx'
 import ThemeProvider from './context/ThemeContext.jsx'
 import AuthProvider from './context/AuthProvider.jsx'
-import TaskProvider from './context/TaskProvider.jsx'
+import LiveProvider from './context/LiveProvider.jsx'
 import ToastProvider from './context/ToastContext.jsx'
 
 createRoot(document.getElementById('root')).render(
@@ -14,9 +14,9 @@ createRoot(document.getElementById('root')).render(
       <ThemeProvider>
         <ToastProvider>
           <AuthProvider>
-            <TaskProvider>
+            <LiveProvider>
               <App />
-            </TaskProvider>
+            </LiveProvider>
           </AuthProvider>
         </ToastProvider>
       </ThemeProvider>

@@ -1,20 +1,23 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../../context/AuthProvider'
 
-// Wrap routes with this to keep the wrong people out.
-//   not logged in           -> /login
-//   logged in, wrong role   -> their own dashboard
-export default function ProtectedRoute({ role }) {
-  const { currentUser } = useAuth()
+// Keeps people on the pages that are meant for them. This is only for comfort:
+// the real permission check happens on the server for every request.
+//   not logged in              -> /login
+//   temporary password         -> /account
+//   super admin, no company    -> /companies
+//   wrong role                 -> /
+export default function ProtectedRoute({ only, inCompany = false }) {
+  const { currentUser, isSuper, isAdmin, company } = useAuth()
   const location = useLocation()
 
-  if (!currentUser) {
-    return <Navigate to="/login" replace state={{ from: location.pathname }} />
-  }
+  if (!currentUser) return <Navigate to="/login" replace state={{ from: location.pathname }} />
 
-  if (role && currentUser.role !== role) {
-    return <Navigate to={currentUser.role === 'admin' ? '/admin' : '/employee'} replace />
+  if (currentUser.mustChangePassword && location.pathname !== '/account') {
+    return <Navigate to="/account" replace />
   }
+  if (inCompany && isSuper && !company) return <Navigate to="/companies" replace />
+  if ((only === 'super' && !isSuper) || (only === 'admin' && !isAdmin)) return <Navigate to="/" replace />
 
   return <Outlet />
 }
