@@ -133,7 +133,7 @@ export default function DashboardLayout() {
           >
             <Icon name="menu" />
           </button>
-          <p className="truncate font-bold">{company?.name || currentUser.companyName || 'TaskFlow platform'}</p>
+          <p className="truncate font-bold">{company?.name || currentUser.companyName || 'Operix platform'}</p>
           {company && (
             <button type="button" onClick={leaveCompany} className="btn-ghost shrink-0 px-3 py-1.5 text-xs">
               Close company

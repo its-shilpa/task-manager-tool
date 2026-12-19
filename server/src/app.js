@@ -50,7 +50,7 @@ app.use(cookieParser())
 // --- Public -----------------------------------------------------------------
 // Used by Render. It does not touch the database, so the free database can sleep.
 app.get('/api/health', (req, res) => {
-  res.json({ success: true, message: 'TaskFlow API is running' })
+  res.json({ success: true, message: 'Operix API is running' })
 })
 
 app.get('/api/health/db', async (req, res) => {

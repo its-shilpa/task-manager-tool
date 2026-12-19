@@ -182,7 +182,7 @@ async function seedDatabase() {
   try {
     await client.query('BEGIN');
 
-    console.log('\nStarting TaskFlow database seeding...\n');
+    console.log('\nStarting Operix database seeding...\n');
 
     // 1. Create Super Admin.
     const superAdmin = await createUser(client, {
@@ -224,7 +224,7 @@ async function seedDatabase() {
     await client.query('COMMIT');
 
     console.log('\n--------------------------------');
-    console.log('TaskFlow database seeding complete!');
+    console.log('Operix database seeding complete!');
     console.log('--------------------------------');
     console.log('Super Admin:', superAdmin.email);
     console.log('Company:', company.name);

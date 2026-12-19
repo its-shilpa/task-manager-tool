@@ -1,4 +1,4 @@
-// Example companies, to see how TaskFlow works.
+// Example companies, to see how Operix works.
 //
 //   npm run demo          add the demo companies (asks nothing, changes nothing else)
 //   npm run demo:remove   delete them again, with everything inside them

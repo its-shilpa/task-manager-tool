@@ -28,7 +28,7 @@ export default function App() {
   if (status === 'loading') {
     return (
       <p role="status" className="flex min-h-screen items-center justify-center px-6 text-center text-muted">
-        Starting TaskFlow... The first visit of the day can take up to a minute.
+        Starting Operix... The first visit of the day can take up to a minute.
       </p>
     )
   }
