@@ -14,10 +14,12 @@
   --fg: #0a1621;
   --muted: #4f6171;
 
-  /* The one accent colour: buttons, links, active items, charts */
+  /* The one accent colour: links, active items, charts */
   --accent: #0062cc;
   --accent-ink: #ffffff; /* text on the accent */
   --accent-soft: rgba(0, 98, 204, 0.1);
+  /* Main buttons, page titles and the logo */
+  --gradient: linear-gradient(100deg, #0062cc, #7c3aed);
   --grid: rgba(10, 60, 100, 0.09);
 
   /* Task status. Checked for colour blindness in the order of the status bar. */
@@ -43,6 +45,7 @@
   --accent: #45c8ff;
   --accent-ink: #03131d;
   --accent-soft: rgba(69, 200, 255, 0.12);
+  --gradient: linear-gradient(100deg, #45c8ff, #a78bfa);
   --grid: rgba(110, 190, 235, 0.09);
 
   --s-completed: #00a888;
@@ -58,7 +61,7 @@
 
 /* Makes bg-app, bg-surface, text-fg, border-line ... available as utilities */
 @theme inline {
-  --font-sans: "Figtree", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --color-app: var(--app);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
@@ -68,7 +71,7 @@
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
   --color-accent-soft: var(--accent-soft);
-  --font-display: "Oxanium", "Figtree", sans-serif;
+  --font-display: var(--font-sans);
 }
 
 @layer base {
@@ -89,7 +92,7 @@
   h1,
   h2 {
     font-family: var(--font-display);
-    letter-spacing: -0.01em;
+    letter-spacing: -0.025em;
   }
   :focus-visible {
     outline: 2px solid var(--ring);
@@ -100,7 +103,18 @@
 @layer components {
   .page-title {
     font-family: var(--font-display);
-    color: var(--fg);
+  }
+
+  /* Gradient text, for large text only */
+  .page-title,
+  .text-gradient {
+    width: fit-content; /* so the colours span the words, not the whole row */
+    max-width: 100%;
+    padding-bottom: 0.1em; /* keeps the tails of g and y from being cut off */
+    color: transparent;
+    background: var(--gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
   }
 
   /* Corner brackets: marks the one main panel of a page */
@@ -144,7 +158,7 @@
     font-weight: 700;
     color: var(--accent-ink);
     cursor: pointer;
-    background: var(--accent);
+    background: var(--gradient) border-box;
     transition: transform 0.15s ease, filter 0.2s ease, box-shadow 0.2s ease;
   }
   .btn-primary:hover {

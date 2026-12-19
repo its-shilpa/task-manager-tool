@@ -52,7 +52,7 @@ export default function Dashboard() {
                     <h2 className="text-lg font-bold">{company ? 'Work in the company' : 'Your work'}</h2>
                     <p className="mt-1 text-sm text-muted">{counts.completed} of {counts.total} tasks completed</p>
                   </div>
-                  <p className="text-5xl leading-none font-extrabold text-accent">{done}%</p>
+                  <p className="text-5xl leading-none font-extrabold text-gradient">{done}%</p>
                 </div>
                 <StatusFlow counts={counts} link={link} />
               </section>

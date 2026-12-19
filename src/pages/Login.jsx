@@ -63,7 +63,7 @@ export default function Login() {
         </div>
 
         <div className="relative max-w-md">
-          <h1 data-hero className="text-5xl font-bold leading-tight">
+          <h1 data-hero className="text-gradient text-5xl font-bold leading-tight">
             Know who is doing what, and what is done.
           </h1>
           <p data-hero className="mt-4 text-lg text-muted">
