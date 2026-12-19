@@ -36,7 +36,7 @@ export default function App() {
     return (
       <div className="mx-auto max-w-lg px-4 py-24">
         <EmptyState icon="alert" title="The server is not reachable" text="It may still be starting. Wait a moment and try again.">
-          <button type="button" onClick={refreshUser} className="btn-gradient">Try again</button>
+          <button type="button" onClick={refreshUser} className="btn-primary">Try again</button>
         </EmptyState>
       </div>
     )

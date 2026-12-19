@@ -24,7 +24,7 @@ export default function Chat() {
     <div className="card flex h-[calc(100dvh-7rem)] overflow-hidden lg:h-[calc(100dvh-8rem)]">
       {/* Conversations. On a phone either the list or one chat is visible. */}
       <aside className={`w-full shrink-0 overflow-y-auto border-line md:block md:w-72 md:border-r ${id ? 'hidden' : ''}`}>
-        <h1 className="gradient-text px-4 pt-4 text-2xl font-extrabold">Messages</h1>
+        <h1 className="page-title px-4 pt-4 text-2xl font-extrabold">Messages</h1>
         {!isSuper && (
           <div className="p-4 pb-0">
             <select
@@ -205,7 +205,7 @@ function Conversation({ path, kind, id }) {
                 }
               }}
             />
-            <button type="submit" disabled={busy || !text.trim()} className="btn-gradient h-11 shrink-0" aria-label="Send">
+            <button type="submit" disabled={busy || !text.trim()} className="btn-primary h-11 shrink-0" aria-label="Send">
               <Icon name="send" className="h-4 w-4" />
             </button>
           </div>
@@ -218,21 +218,21 @@ function Conversation({ path, kind, id }) {
 function Message({ message, own, onReply }) {
   return (
     <div className={`flex items-end gap-2 ${own ? 'flex-row-reverse' : ''}`}>
-      <div className={`max-w-[80%] rounded-2xl px-4 py-2.5 text-sm ${own ? 'bg-indigo-600 text-white' : 'bg-surface-2'}`}>
+      <div className={`max-w-[80%] rounded-xl px-4 py-2.5 text-sm ${own ? 'bg-accent text-accent-ink' : 'bg-surface-2'}`}>
         {!own && <p className="mb-0.5 text-xs font-bold">{message.senderName}</p>}
         {message.replyId && (
-          <p className={`mb-1.5 line-clamp-2 border-l-2 pl-2 text-xs ${own ? 'border-white/60 text-white/85' : 'border-indigo-500 text-muted'}`}>
+          <p className={`mb-1.5 line-clamp-2 border-l-2 pl-2 text-xs ${own ? 'border-current' : 'border-accent text-muted'}`}>
             <b>{message.replyName}:</b> {message.replyBody}
           </p>
         )}
         <p className="break-words whitespace-pre-wrap">{message.body}</p>
         {message.taskId && (
-          <Link to={`/tasks/${message.taskId}`} className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-surface px-3 py-2 text-fg hover:border-indigo-400">
+          <Link to={`/tasks/${message.taskId}`} className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-surface px-3 py-2 text-fg hover:border-accent">
             <span className="min-w-0 font-semibold break-words">{message.taskTitle}</span>
             <StatusBadge status={message.taskStatus} />
           </Link>
         )}
-        <p className={`mt-1 text-right text-[11px] ${own ? 'text-white/80' : 'text-muted'}`}>{formatTime(message.createdAt)}</p>
+        <p className={`mt-1 text-right text-[11px] ${own ? '' : 'text-muted'}`}>{formatTime(message.createdAt)}</p>
       </div>
       {onReply && (
         <button type="button" onClick={onReply} className="cursor-pointer rounded-lg p-1.5 text-muted hover:bg-surface-2 hover:text-fg" aria-label={`Reply to ${message.senderName}`}>

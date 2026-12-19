@@ -56,39 +56,35 @@ export default function Login() {
   return (
     <div ref={scope} className="grid min-h-screen lg:grid-cols-2">
       {/* Left: brand panel (large screens only) */}
-      <section className="relative hidden overflow-hidden bg-linear-to-br from-slate-950 via-blue-950 to-indigo-950 p-12 text-white lg:flex lg:flex-col lg:justify-between">
-        <div className="absolute -top-24 -right-24 h-80 w-80 rounded-full bg-blue-500/20 blur-3xl" />
-        <div className="absolute -bottom-32 -left-16 h-96 w-96 rounded-full bg-purple-500/20 blur-3xl" />
+      <section className="relative hidden overflow-hidden border-r border-line bg-surface p-12 lg:flex lg:flex-col lg:justify-between">
 
         <div className="relative" data-hero>
           <Logo />
         </div>
 
         <div className="relative max-w-md">
-          <h1 data-hero className="text-5xl font-extrabold leading-tight tracking-tight">
+          <h1 data-hero className="text-5xl font-bold leading-tight">
             Know who is doing what, and what is done.
           </h1>
-          <p data-hero className="mt-4 text-lg text-white/80">
+          <p data-hero className="mt-4 text-lg text-muted">
             Assign work, follow progress, and close tasks without chasing anyone.
           </p>
 
-          <div className="mt-10 space-y-3">
+          <div className="hud card mt-10 space-y-3 p-5">
             {PREVIEW_ROWS.map((row) => (
               <div
                 key={row.title}
                 data-row
-                className="flex items-center justify-between gap-4 rounded-2xl border border-white/15 bg-white/10 px-4 py-3 backdrop-blur"
+                className="flex items-center justify-between gap-4 rounded-lg bg-surface-2 px-4 py-3"
               >
                 <span className="truncate text-sm font-semibold">{row.title}</span>
-                <span className="shrink-0 rounded-full bg-surface">
-                  <StatusBadge status={row.status} />
-                </span>
+                <StatusBadge status={row.status} />
               </div>
             ))}
           </div>
         </div>
 
-        <p className="relative text-sm text-white/60">One workspace for your whole company.</p>
+        <p className="relative text-sm text-muted">One workspace for your whole company.</p>
       </section>
 
       {/* Right: form */}
@@ -100,7 +96,7 @@ export default function Login() {
         <div data-card className="w-full max-w-md">
           <Logo className="mb-8 lg:hidden" />
 
-          <h2 className="gradient-text text-3xl font-extrabold tracking-tight sm:text-4xl">Welcome back</h2>
+          <h2 className="page-title text-3xl font-extrabold tracking-tight sm:text-4xl">Welcome back</h2>
           <p className="mt-2 text-muted">Log in with the account you got from your admin.</p>
 
           <form onSubmit={handleSubmit} className="card mt-8 space-y-5 p-6 sm:p-7">
@@ -129,7 +125,7 @@ export default function Login() {
               </p>
             )}
 
-            <button type="submit" disabled={busy} className="btn-gradient w-full py-3">
+            <button type="submit" disabled={busy} className="btn-primary w-full py-3">
               {busy ? 'Logging in...' : 'Log in'}
             </button>
           </form>

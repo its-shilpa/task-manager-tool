@@ -54,7 +54,7 @@ export default function Companies() {
       title="All companies"
       subtitle="Open a company to see and manage everything in it."
       actions={
-        <button type="button" onClick={() => setCreating(true)} className="btn-gradient">
+        <button type="button" onClick={() => setCreating(true)} className="btn-primary">
           <Icon name="plus" className="h-4 w-4" />
           New company
         </button>
@@ -65,7 +65,7 @@ export default function Companies() {
           <StatCard label="Active companies" value={platform.data.counts.companies} icon="building" />
           <StatCard label="People" value={platform.data.counts.people} icon="users" />
           <StatCard label="Tasks" value={platform.data.counts.total} icon="clipboard" />
-          <StatCard label="Overdue" value={platform.data.counts.overdue} icon="alert" gradient="from-rose-500 to-pink-600" />
+          <StatCard label="Overdue" value={platform.data.counts.overdue} icon="alert" alert />
         </div>
       )}
 
@@ -101,7 +101,7 @@ export default function Companies() {
                     </div>
                     <ProgressBar value={progress} label={`${company.name} progress`} />
                     <div className="mt-5 flex gap-2">
-                      <button type="button" onClick={() => open(company)} className="btn-gradient flex-1">Open</button>
+                      <button type="button" onClick={() => open(company)} className="btn-primary flex-1">Open</button>
                       <button type="button" disabled={busy} onClick={() => toggle(company)} className={company.status === 'active' ? 'btn-danger' : 'btn-ghost'}>
                         {company.status === 'active' ? 'Suspend' : 'Activate'}
                       </button>

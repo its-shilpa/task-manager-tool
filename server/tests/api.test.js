@@ -320,6 +320,30 @@ test('blocking a person, a password reset and a suspended company log people out
   ok(await people.super.patch(`/api/companies/${ids.B}`, { status: 'active' }))
 })
 
+test('demo data can be added, used and removed', async () => {
+  const count = async (table) => (await pool.query(`SELECT COUNT(*)::int AS n FROM ${table}`)).rows[0].n
+  const tables = ['companies', 'subscriptions', 'users', 'teams', 'team_members', 'tasks', 'task_activity', 'messages', 'notifications']
+  const before = await Promise.all(tables.map(count))
+
+  process.env.DEMO_PASSWORD = PASSWORD
+  await database.run('src/seeders/demo.js')
+  await assert.rejects(database.run('src/seeders/demo.js'), /already exists/)
+
+  const maya = client()
+  ok(await maya.post('/api/auth/login', { email: 'maya@nova-labs.example', password: PASSWORD }))
+  const dashboard = ok(await maya.get('/api/dashboard'))
+  assert.equal(dashboard.trend.length, 14)
+  assert.equal(dashboard.trend.reduce((sum, day) => sum + day.count, 0), 4)
+  assert.deepEqual(dashboard.teams.map((team) => team.name).sort(), ['Customer App', 'Development'])
+  const ravi = client()
+  ok(await ravi.post('/api/auth/login', { email: 'ravi@nova-labs.example', password: PASSWORD }))
+  assert.equal(ok(await ravi.get('/api/notifications')).unreadMessages, 3)
+  assert.ok(ok(await ravi.get('/api/tasks?view=mine')).counts.total > 0)
+
+  await database.run('src/seeders/demo.js', 'remove')
+  assert.deepEqual(await Promise.all(tables.map(count)), before)
+})
+
 test('bad input gives clean errors', async () => {
   const { adminA } = people
   assert.equal((await adminA.post('/api/users', { name: 'x', email: 'emma@test.dev' })).status, 409)

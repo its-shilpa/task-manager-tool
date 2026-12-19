@@ -53,7 +53,7 @@ export default function People() {
       title="People"
       subtitle="Everyone in the company. Choose managers and team leaders inside a team."
       actions={
-        <button type="button" onClick={() => setEditing({})} className="btn-gradient">
+        <button type="button" onClick={() => setEditing({})} className="btn-primary">
           <Icon name="plus" className="h-4 w-4" />
           New person
         </button>

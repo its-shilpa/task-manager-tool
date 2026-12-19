@@ -60,7 +60,7 @@ export default function TeamDetail() {
             <button type="button" disabled={busy} onClick={archive} className="btn-ghost">{team.isArchived ? 'Restore' : 'Archive'}</button>
           )}
           {team.canLead && !team.isArchived && (
-            <Link to={`/tasks/new?teamId=${id}`} className="btn-gradient"><Icon name="plus" className="h-4 w-4" />New task</Link>
+            <Link to={`/tasks/new?teamId=${id}`} className="btn-primary"><Icon name="plus" className="h-4 w-4" />New task</Link>
           )}
         </>
       }

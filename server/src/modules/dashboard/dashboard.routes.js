@@ -5,6 +5,9 @@ import { TASK_COLUMNS, TASK_FROM, TASK_VISIBLE, taskParams } from '../tasks/task
 
 const router = Router()
 
+// Admins: the whole company. Leads: their teams and own tasks. Employees: own tasks.
+const MY_AREA = `($3 OR k.assigned_to = $2 OR me.role IN ('manager', 'team_lead'))`
+
 const COUNTS = `
   COUNT(k.id)::int AS total,
   COUNT(k.id) FILTER (WHERE k.status = 'new')::int AS new,
@@ -31,10 +34,11 @@ router.get('/platform', requireRole('super_admin'), async (req, res) => {
 //   company  -> admins only: everything in the company
 //   teams    -> progress of the teams I lead (admins: all teams)
 //   upcoming -> open work by due date, for the area the caller looks after
+//   trend    -> tasks completed per day in the last 14 days, same area
 router.get('/', companyScope, async (req, res) => {
   const { companyId, isAdmin, user } = req
 
-  const [mine, company, teams, upcoming] = await Promise.all([
+  const [mine, company, teams, upcoming, trend] = await Promise.all([
     pool.query(`SELECT ${COUNTS} FROM tasks k WHERE k.company_id = $1 AND k.assigned_to = $2`, [
       companyId, user.id,
     ]),
@@ -61,8 +65,19 @@ router.get('/', companyScope, async (req, res) => {
     pool.query(
       `SELECT ${TASK_COLUMNS} ${TASK_FROM}
         WHERE ${TASK_VISIBLE} AND k.status IN ('new', 'accepted', 'active')
-          AND ($3 OR k.assigned_to = $2 OR me.role IN ('manager', 'team_lead'))
+          AND ${MY_AREA}
         ORDER BY k.due_date NULLS LAST, k.created_at DESC LIMIT 8`,
+      taskParams(req)
+    ),
+    pool.query(
+      `SELECT d.day::date AS day, COALESCE(n.count, 0)::int AS count
+         FROM generate_series(CURRENT_DATE - 13, CURRENT_DATE, INTERVAL '1 day') AS d(day)
+         LEFT JOIN (
+           SELECT k.completed_at::date AS day, COUNT(*) AS count ${TASK_FROM}
+            WHERE ${TASK_VISIBLE} AND ${MY_AREA}
+              AND k.status = 'completed' AND k.completed_at >= CURRENT_DATE - 13
+            GROUP BY 1) n ON n.day = d.day::date
+        ORDER BY d.day`,
       taskParams(req)
     ),
   ])
@@ -72,6 +87,7 @@ router.get('/', companyScope, async (req, res) => {
     company: company?.rows[0] ?? null,
     teams: teams.rows,
     upcoming: upcoming.rows,
+    trend: trend.rows,
   })
 })
 

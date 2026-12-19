@@ -59,7 +59,7 @@ export function FormModal({ title, submitLabel, busy, onClose, onSubmit, childre
         {children}
         <div className="flex justify-end gap-3 border-t border-line pt-5">
           <button type="button" onClick={onClose} className="btn-ghost">Cancel</button>
-          <button type="submit" disabled={busy} className="btn-gradient">{submitLabel}</button>
+          <button type="submit" disabled={busy} className="btn-primary">{submitLabel}</button>
         </div>
       </form>
     </Modal>
@@ -89,7 +89,7 @@ export function PasswordModal({ account, onClose }) {
       <pre className="mt-4 rounded-xl bg-surface-2 p-4 text-sm break-all whitespace-pre-wrap select-all">{details}</pre>
       <div className="mt-5 flex justify-end gap-3">
         <button type="button" onClick={copy} className="btn-ghost">{copied ? 'Copied' : 'Copy'}</button>
-        <button type="button" onClick={onClose} className="btn-gradient">Done</button>
+        <button type="button" onClick={onClose} className="btn-primary">Done</button>
       </div>
     </Modal>
   )

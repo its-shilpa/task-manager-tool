@@ -41,7 +41,7 @@ export default function TaskList({ tasks }) {
 export function PriorityBadge({ priority }) {
   if (priority !== 'high' && priority !== 'urgent') return null
   return (
-    <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
+    <span className={`rounded-md px-2 py-1 text-xs font-semibold ${
       priority === 'urgent' ? 'bg-rose-600 text-white' : 'bg-rose-500/12 text-rose-700 dark:text-rose-300'
     }`}>
       {PRIORITIES[priority]}

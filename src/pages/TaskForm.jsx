@@ -103,7 +103,7 @@ function Editor({ task }) {
 
         <div className="flex flex-col-reverse gap-3 border-t border-line pt-5 sm:col-span-2 sm:flex-row sm:justify-end">
           <button type="button" onClick={() => navigate(-1)} className="btn-ghost">Cancel</button>
-          <button type="submit" disabled={busy} className="btn-gradient">{task ? 'Save' : 'Create task'}</button>
+          <button type="submit" disabled={busy} className="btn-primary">{task ? 'Save' : 'Create task'}</button>
         </div>
       </form>
     </Page>

@@ -40,7 +40,7 @@ export default function Teams() {
             </button>
           )}
           {canCreate && (
-            <button type="button" onClick={() => setCreating(true)} className="btn-gradient">
+            <button type="button" onClick={() => setCreating(true)} className="btn-primary">
               <Icon name="plus" className="h-4 w-4" />
               {isAdmin ? 'New team' : 'New group'}
             </button>
@@ -103,7 +103,7 @@ export default function Teams() {
 function TeamCard({ team, icon }) {
   const progress = percent(team.completed, team.total)
   return (
-    <Link to={`/teams/${team.id}`} className="card flex flex-col p-5 transition hover:-translate-y-0.5 hover:border-blue-500/35">
+    <Link to={`/teams/${team.id}`} className="card flex flex-col p-5 transition hover:-translate-y-0.5 hover:border-accent">
       <div className="flex items-center gap-3">
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface-2 text-muted">
           <Icon name={icon} />

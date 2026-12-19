@@ -44,7 +44,7 @@ export async function startDatabase() {
   process.env.NODE_ENV = 'test'
 
   return {
-    run: (script) => run(process.execPath, [script], { cwd: serverRoot, env: process.env }),
+    run: (script, ...args) => run(process.execPath, [script, ...args], { cwd: serverRoot, env: process.env }),
     stop: async () => {
       await postgres.stop()
       await rm(directory, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })

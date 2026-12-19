@@ -2,7 +2,8 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthProvider'
 import useApi from '../hooks/useApi'
 import { firstName, percent } from '../utils/format'
-import { STATUS_META, STATUS_ORDER, TEAM_KINDS } from '../utils/status'
+import { TEAM_KINDS } from '../utils/status'
+import { StatusFlow, TrendChart } from '../components/ui/Charts'
 import EmptyState from '../components/ui/EmptyState'
 import Icon from '../components/ui/Icon'
 import Page, { Loaded } from '../components/ui/Page'
@@ -31,7 +32,7 @@ export default function Dashboard() {
       }
       actions={
         leads && (
-          <Link to="/tasks/new" className="btn-gradient">
+          <Link to="/tasks/new" className="btn-primary">
             <Icon name="plus" className="h-4 w-4" />
             New task
           </Link>
@@ -39,45 +40,34 @@ export default function Dashboard() {
       }
     >
       <Loaded from={dashboard}>
-        {({ company, mine, teams, upcoming }) => {
+        {({ company, mine, teams, upcoming, trend }) => {
           const counts = company || mine
           const link = company ? '/tasks?' : '/tasks?view=mine&'
           const done = percent(counts.completed, counts.total)
           return (
             <div className="space-y-6">
-              {company && (
-                <div className="grid grid-cols-2 gap-3 sm:gap-4">
-                  <Link to="/people"><StatCard label="People" value={company.people} icon="users" /></Link>
-                  <Link to="/teams"><StatCard label="Teams" value={company.teams} icon="layers" /></Link>
-                </div>
-              )}
-
-              <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
-                {STATUS_ORDER.map((status) => (
-                  <Link key={status} to={`${link}status=${status}`}>
-                    <StatCard
-                      label={STATUS_META[status].label}
-                      value={counts[status]}
-                      icon={STATUS_META[status].icon}
-                      gradient={STATUS_META[status].gradient}
-                    />
-                  </Link>
-                ))}
-                <Link to={`${link}status=overdue`}>
-                  <StatCard label="Overdue" value={counts.overdue} icon="calendar" gradient="from-rose-600 to-red-700" />
-                </Link>
-              </div>
-
-              <section className="card p-5 sm:p-6">
-                <div className="mb-4 flex items-end justify-between gap-4">
+              <section className="hud card p-5 sm:p-6">
+                <div className="mb-5 flex items-end justify-between gap-4">
                   <div>
-                    <h2 className="text-lg font-bold">{company ? 'Overall progress' : 'Your progress'}</h2>
+                    <h2 className="text-lg font-bold">{company ? 'Work in the company' : 'Your work'}</h2>
                     <p className="mt-1 text-sm text-muted">{counts.completed} of {counts.total} tasks completed</p>
                   </div>
-                  <p className="gradient-text text-3xl font-extrabold tabular-nums">{done}%</p>
+                  <p className="text-5xl leading-none font-extrabold text-accent">{done}%</p>
                 </div>
-                <ProgressBar value={done} label="Share of tasks completed" />
+                <StatusFlow counts={counts} link={link} />
               </section>
+
+              <div className="grid gap-4 lg:grid-cols-3">
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-1">
+                  {company && <Link to="/people"><StatCard label="People" value={company.people} icon="users" className="h-full" /></Link>}
+                  {company && <Link to="/teams"><StatCard label="Teams" value={company.teams} icon="layers" className="h-full" /></Link>}
+                  {!company && <Link to="/tasks?view=mine"><StatCard label="Open tasks" value={counts.new + counts.accepted + counts.active} icon="clipboard" className="h-full" /></Link>}
+                  <Link to={`${link}status=overdue`}><StatCard label="Overdue" value={counts.overdue} icon="calendar" alert className="h-full" /></Link>
+                </div>
+                <div className="card p-5 sm:p-6 lg:col-span-2">
+                  <TrendChart days={trend} scope={company ? 'whole company' : leads ? 'you and your teams' : 'your tasks'} />
+                </div>
+              </div>
 
               {teams.length > 0 && (
                 <section>

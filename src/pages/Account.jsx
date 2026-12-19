@@ -67,7 +67,7 @@ export default function Account() {
           minLength={10} required
         />
         {error && <p role="alert" className="text-sm font-medium text-rose-600 dark:text-rose-300">{error}</p>}
-        <button type="submit" disabled={busy} className="btn-gradient">Save password</button>
+        <button type="submit" disabled={busy} className="btn-primary">Save password</button>
       </form>
     </Page>
   )

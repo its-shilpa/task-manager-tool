@@ -8,6 +8,7 @@ import Avatar from '../ui/Avatar'
 import Icon from '../ui/Icon'
 import Logo from '../ui/Logo'
 import ThemeToggle from '../ui/ThemeToggle'
+import CommandBar from './CommandBar'
 import NotificationBell from './NotificationBell'
 
 // Sidebar links for each role. Add a link here when you add a new page.
@@ -31,7 +32,7 @@ function linksFor({ currentUser, isSuper, isAdmin, company }) {
 export default function DashboardLayout() {
   const auth = useAuth()
   const { currentUser, company, openCompany, logout } = auth
-  const { badges } = useLive()
+  const { badges, connected } = useLive()
   const navigate = useNavigate()
   const [menuOpen, setMenuOpen] = useState(false)
   const [busy, run] = useAction()
@@ -88,9 +89,9 @@ export default function DashboardLayout() {
               to={link.to}
               onClick={closeMenu}
               className={({ isActive }) =>
-                `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition ${
+                `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold transition ${
                   isActive
-                    ? 'bg-linear-to-r from-blue-600 via-indigo-600 to-purple-600 text-white shadow-sm shadow-indigo-500/25'
+                    ? 'bg-accent-soft text-fg shadow-[inset_3px_0_0_var(--accent)]'
                     : 'text-muted hover:bg-surface-2 hover:text-fg'
                 }`
               }
@@ -106,7 +107,7 @@ export default function DashboardLayout() {
           ))}
         </nav>
 
-        <div className="rounded-2xl border border-line bg-surface-2 p-3">
+        <div className="rounded-xl border border-line bg-surface-2 p-3">
           <Link to="/account" onClick={closeMenu} className="flex items-center gap-3" title="My account">
             <Avatar name={currentUser.name} />
             <div className="min-w-0">
@@ -141,12 +142,25 @@ export default function DashboardLayout() {
         </div>
 
         <div className="flex shrink-0 gap-2">
-          {!currentUser.mustChangePassword && <NotificationBell />}
+          {!currentUser.mustChangePassword && (
+            <>
+              <span
+                role="status"
+                className="hidden items-center gap-2 px-2 text-xs font-semibold text-muted md:flex"
+                title={connected ? 'Changes appear without reloading' : 'Trying to reconnect'}
+              >
+                <span className={`h-2 w-2 rounded-full ${connected ? 'pulse bg-emerald-500 text-emerald-500' : 'bg-amber-500'}`} />
+                {connected ? 'Live' : 'Connecting'}
+              </span>
+              <CommandBar links={linksFor(auth)} />
+              <NotificationBell />
+            </>
+          )}
           <ThemeToggle />
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+      <main className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
         {/* A new key per company, so nothing of the previous one stays on screen */}
         <Outlet key={company?.id} />
       </main>

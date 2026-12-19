@@ -59,7 +59,7 @@ export default function NotificationBell() {
               {badges.items.map((item) => (
                 <li key={item.id}>
                   <Link to={item.link || '/'} onClick={() => setOpen(false)} className="flex gap-3 px-4 py-3 hover:bg-surface-2">
-                    <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${item.unread ? 'bg-blue-500' : 'bg-transparent'}`} />
+                    <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${item.unread ? 'bg-accent' : 'bg-transparent'}`} />
                     <span className="min-w-0 text-sm">
                       <span className={`block break-words ${item.unread ? 'font-semibold' : 'text-muted'}`}>{item.text}</span>
                       <span className="text-xs text-muted">{formatTime(item.createdAt)}</span>

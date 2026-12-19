@@ -7,37 +7,52 @@
    Theme tokens. Change colours here and the whole app follows.
    ------------------------------------------------------------------ */
 :root {
-  --app: #f6f8fc;
+  --app: #edf2f6;
   --surface: #ffffff;
-  --surface-2: #eff3fa;
-  --line: #e1e7f2;
-  --fg: #0f172a;
-  --muted: #64748b;
+  --surface-2: #e8eef3;
+  --line: #d0dbe4;
+  --fg: #0a1621;
+  --muted: #4f6171;
 
-  /* gradient stops used for headings and accents (cobalt blue -> indigo -> purple) */
-  --g1: #2563eb;
-  --g2: #4f46e5;
-  --g3: #7c3aed;
+  /* The one accent colour: buttons, links, active items, charts */
+  --accent: #0062cc;
+  --accent-ink: #ffffff; /* text on the accent */
+  --accent-soft: rgba(0, 98, 204, 0.1);
+  --grid: rgba(10, 60, 100, 0.09);
 
-  --ring: rgba(59, 130, 246, 0.35);
-  --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -12px rgba(15, 23, 42, 0.1);
+  /* Task status. Checked for colour blindness in the order of the status bar. */
+  --s-completed: #00a37f;
+  --s-active: #e08600;
+  --s-accepted: #c2359a;
+  --s-new: #257de0;
+  --s-failed: #d92f4b;
+
+  --ring: rgba(0, 98, 204, 0.4);
+  --shadow: 0 1px 2px rgba(10, 30, 50, 0.05);
   color-scheme: light;
 }
 
 .dark {
-  --app: #090d16;
-  --surface: #111827;
-  --surface-2: #1a2234;
-  --line: #263147;
-  --fg: #f1f5f9;
-  --muted: #94a3b8;
+  --app: #050b12;
+  --surface: #0b151f;
+  --surface-2: #13212e;
+  --line: #1f3242;
+  --fg: #e6f1f8;
+  --muted: #8ba1b3;
 
-  --g1: #60a5fa;
-  --g2: #818cf8;
-  --g3: #a78bfa;
+  --accent: #45c8ff;
+  --accent-ink: #03131d;
+  --accent-soft: rgba(69, 200, 255, 0.12);
+  --grid: rgba(110, 190, 235, 0.09);
 
-  --ring: rgba(96, 165, 250, 0.45);
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 32px -14px rgba(0, 0, 0, 0.75);
+  --s-completed: #00a888;
+  --s-active: #d28e05;
+  --s-accepted: #d95bb0;
+  --s-new: #338ced;
+  --s-failed: #eb5a6e;
+
+  --ring: rgba(69, 200, 255, 0.5);
+  --shadow: none;
   color-scheme: dark; /* also fixes native <select> popups on dark */
 }
 
@@ -50,6 +65,10 @@
   --color-line: var(--line);
   --color-fg: var(--fg);
   --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --font-display: "Oxanium", "Figtree", sans-serif;
 }
 
 @layer base {
@@ -59,9 +78,18 @@
   body {
     margin: 0;
     background-color: var(--app);
+    /* Fine dot grid, like drafting paper on a control panel */
+    background-image: radial-gradient(var(--grid) 1px, transparent 1px);
+    background-size: 22px 22px;
+    background-attachment: fixed;
     color: var(--fg);
     font-family: var(--font-sans);
     transition: background-color 0.25s ease, color 0.25s ease;
+  }
+  h1,
+  h2 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
   }
   :focus-visible {
     outline: 2px solid var(--ring);
@@ -70,48 +98,64 @@
 }
 
 @layer components {
-  /* Gradient heading text */
-  .gradient-text {
-    background-image: linear-gradient(95deg, var(--g1), var(--g2) 55%, var(--g3));
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    -webkit-text-fill-color: transparent;
+  .page-title {
+    font-family: var(--font-display);
+    color: var(--fg);
   }
 
-  /* Primary gradient button */
-  .btn-gradient {
+  /* Corner brackets: marks the one main panel of a page */
+  .hud {
+    position: relative;
+  }
+  .hud::before,
+  .hud::after {
+    content: "";
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    border: 2px solid var(--accent);
+    pointer-events: none;
+  }
+  .hud::before {
+    top: -1px;
+    left: -1px;
+    border-right: 0;
+    border-bottom: 0;
+    border-top-left-radius: 0.75rem;
+  }
+  .hud::after {
+    right: -1px;
+    bottom: -1px;
+    border-top: 0;
+    border-left: 0;
+    border-bottom-right-radius: 0.75rem;
+  }
+
+  /* Primary button */
+  .btn-primary {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    border: 0;
-    border-radius: 0.75rem;
-    padding: 0.65rem 1.1rem;
+    border: 1px solid transparent;
+    border-radius: 0.5rem;
+    padding: 0.55rem 1rem;
     font-size: 0.875rem;
-    font-weight: 600;
-    color: #fff;
+    font-weight: 700;
+    color: var(--accent-ink);
     cursor: pointer;
-    background-image: linear-gradient(135deg, #2563eb 0%, #4f46e5 55%, #6d28d9 100%);
-    box-shadow: 0 6px 18px -6px rgba(79, 70, 229, 0.5);
+    background: var(--accent);
     transition: transform 0.15s ease, filter 0.2s ease, box-shadow 0.2s ease;
   }
-  .btn-gradient:hover {
-    filter: brightness(1.07);
-    box-shadow: 0 10px 22px -6px rgba(79, 70, 229, 0.6);
+  .btn-primary:hover {
+    filter: brightness(1.08);
+    box-shadow: 0 0 0 4px var(--accent-soft);
   }
-  .dark .btn-gradient {
-    background-image: linear-gradient(135deg, #3b82f6 0%, #6366f1 55%, #7c3aed 100%);
-    box-shadow: 0 6px 20px -6px rgba(99, 102, 241, 0.45);
-  }
-  .dark .btn-gradient:hover {
-    box-shadow: 0 10px 24px -6px rgba(99, 102, 241, 0.6);
-  }
-  .btn-gradient:active {
+  .btn-primary:active {
     transform: scale(0.97);
   }
-  .btn-gradient:disabled {
-    opacity: 0.55;
+  .btn-primary:disabled {
+    opacity: 0.5;
     cursor: not-allowed;
   }
 
@@ -121,7 +165,7 @@
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    border-radius: 0.75rem;
+    border-radius: 0.5rem;
     border: 1px solid var(--line);
     background: var(--surface);
     padding: 0.55rem 0.9rem;
@@ -132,7 +176,8 @@
     transition: background-color 0.2s ease, transform 0.15s ease;
   }
   .btn-ghost:hover {
-    background: var(--surface-2);
+    border-color: var(--accent);
+    background: var(--accent-soft);
   }
   .btn-ghost:active {
     transform: scale(0.97);
@@ -144,7 +189,7 @@
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    border-radius: 0.75rem;
+    border-radius: 0.5rem;
     border: 1px solid rgba(244, 63, 94, 0.35);
     background: rgba(244, 63, 94, 0.1);
     padding: 0.55rem 0.9rem;
@@ -167,7 +212,7 @@
   /* Inputs, selects, textareas */
   .field {
     width: 100%;
-    border-radius: 0.75rem;
+    border-radius: 0.5rem;
     border: 1px solid var(--line);
     background: var(--surface);
     padding: 0.7rem 0.9rem;
@@ -181,16 +226,28 @@
   }
   .field:focus {
     outline: none;
-    border-color: var(--g1);
+    border-color: var(--accent);
     box-shadow: 0 0 0 3px var(--ring);
   }
 
   .card {
-    border-radius: 1rem;
+    border-radius: 0.75rem;
     border: 1px solid var(--line);
     background: var(--surface);
     box-shadow: var(--shadow);
   }
+}
+
+@keyframes pulse-ring {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 55%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 7px transparent;
+  }
+}
+.pulse {
+  animation: pulse-ring 2s ease-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

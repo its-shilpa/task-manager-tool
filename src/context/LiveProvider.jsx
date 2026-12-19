@@ -11,6 +11,7 @@ export default function LiveProvider({ children }) {
   const { currentUser, company, refreshUser } = useAuth()
   const listeners = useRef(new Set())
   const [badges, setBadges] = useState(NO_BADGES)
+  const [connected, setConnected] = useState(false)
 
   const online = Boolean(currentUser) && !currentUser.mustChangePassword
   const userId = currentUser?.id
@@ -39,6 +40,7 @@ export default function LiveProvider({ children }) {
     const connect = () => {
       source = new EventSource(`/api/live${companyId ? `?companyId=${companyId}` : ''}`)
       source.onopen = () => {
+        setConnected(true)
         // After a break we may have missed something, so every page reloads its data.
         if (wasOpen) tell('reconnect')
         wasOpen = true
@@ -51,6 +53,7 @@ export default function LiveProvider({ children }) {
         tell(type)
       }
       source.onerror = () => {
+        setConnected(false)
         // The browser reconnects by itself, except after an error answer.
         if (source.readyState === EventSource.CLOSED) {
           refreshUser()
@@ -61,12 +64,13 @@ export default function LiveProvider({ children }) {
     connect()
 
     return () => {
+      setConnected(false)
       source.close()
       clearTimeout(retry)
     }
   }, [online, userId, companyId, refreshBadges, refreshUser])
 
-  const value = useMemo(() => ({ badges, refreshBadges, subscribe }), [badges, refreshBadges, subscribe])
+  const value = useMemo(() => ({ badges, connected, refreshBadges, subscribe }), [badges, connected, refreshBadges, subscribe])
 
   return <LiveContext.Provider value={value}>{children}</LiveContext.Provider>
 }

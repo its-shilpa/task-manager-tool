@@ -11,7 +11,9 @@
     "dev": "nodemon src/server.js",
     "start": "node src/server.js",
     "migrate": "node src/scripts/run-migrations.js",
-    "seed": "node src/seeders/seed.js"
+    "seed": "node src/seeders/seed.js",
+    "demo": "node src/seeders/demo.js",
+    "demo:remove": "node src/seeders/demo.js remove"
   },
   "keywords": [],
   "author": "",

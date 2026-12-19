@@ -73,15 +73,15 @@ export default function TaskDetail() {
       actions={
         <>
           {mine && task.status === 'new' && (
-            <button type="button" disabled={busy} onClick={() => setStatus('accepted', 'Task accepted')} className="btn-gradient">Accept task</button>
+            <button type="button" disabled={busy} onClick={() => setStatus('accepted', 'Task accepted')} className="btn-primary">Accept task</button>
           )}
           {mine && task.status === 'accepted' && (
-            <button type="button" disabled={busy} onClick={() => setStatus('active', 'Task is in progress')} className="btn-gradient">Start working</button>
+            <button type="button" disabled={busy} onClick={() => setStatus('active', 'Task is in progress')} className="btn-primary">Start working</button>
           )}
           {mine && task.status === 'active' && (
             <>
               <button type="button" disabled={busy} onClick={() => setFailing(true)} className="btn-danger">Can't finish</button>
-              <button type="button" disabled={busy} onClick={() => setStatus('completed', 'Task completed')} className="btn-gradient">Mark as done</button>
+              <button type="button" disabled={busy} onClick={() => setStatus('completed', 'Task completed')} className="btn-primary">Mark as done</button>
             </>
           )}
           {task.canManage && finished && (
@@ -127,7 +127,7 @@ export default function TaskDetail() {
                 value={comment} onChange={(event) => setComment(event.target.value)} rows={2} maxLength={2000} required
                 placeholder="Write an update or a question" aria-label="Comment" className="field"
               />
-              <button type="submit" disabled={busy || !comment.trim()} className="btn-gradient">Add comment</button>
+              <button type="submit" disabled={busy || !comment.trim()} className="btn-primary">Add comment</button>
             </form>
           </section>
         </div>

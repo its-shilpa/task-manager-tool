@@ -53,6 +53,28 @@ In a second terminal, in the project root:
 npm run dev       # app on http://localhost:5173
 ```
 
+## Demo data
+
+Two example companies (Nova Labs and Bright Foods) with people, teams, tasks and chats.
+Inside `server/`:
+
+```bash
+npm run demo          # adds them and prints the accounts and their password
+npm run demo:remove   # deletes both companies and everything inside them
+```
+
+The password is random. Set `DEMO_PASSWORD` in `server/.env` to choose it yourself.
+Remove the demo data before real customers use the app. Anything you add inside a
+demo company is deleted with it.
+
+A tour that shows the whole flow (log in with a different browser for each person):
+
+1. `asha@nova-labs.example`, company admin: the whole company, all teams and people.
+2. `maya@nova-labs.example`, manager: assign a task to Ravi in Development.
+3. `ravi@nova-labs.example`, employee: the task appears at once. Accept, start, finish it on the board.
+4. `neha@nova-labs.example`: team leader in Customer App, but a normal member in Development.
+5. Your super admin: open Nova Labs or Bright Foods from the company list.
+
 ## Test
 
 ```bash

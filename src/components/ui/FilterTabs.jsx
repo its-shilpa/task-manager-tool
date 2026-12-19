@@ -12,16 +12,16 @@ export default function FilterTabs({ tabs, active, onChange }) {
               role="tab"
               aria-selected={isActive}
               onClick={() => onChange(tab.value)}
-              className={`flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition ${
+              className={`flex items-center gap-2 cursor-pointer rounded-lg border px-4 py-2 text-sm font-semibold transition ${
                 isActive
-                  ? 'border-transparent bg-linear-to-r from-blue-600 via-indigo-600 to-purple-600 text-white shadow-sm shadow-indigo-500/25'
-                  : 'border-line bg-surface text-muted hover:border-indigo-400/50 hover:text-fg'
+                  ? 'border-accent bg-accent-soft text-fg'
+                  : 'border-line bg-surface text-muted hover:border-accent/50 hover:text-fg'
               }`}
             >
               {tab.label}
               <span
                 className={`rounded-full px-1.5 text-xs ${
-                  isActive ? 'bg-white/25' : 'bg-surface-2'
+                  isActive ? 'bg-accent text-accent-ink' : 'bg-surface-2'
                 }`}
               >
                 {tab.count}
