@@ -26,6 +26,7 @@ const disconnect = (matches) => {
   for (const connection of connections) if (matches(connection)) connection.res.end()
 }
 
+
 export const disconnectUser = (userId) => disconnect((c) => c.userId === userId)
 export const disconnectCompany = (companyId) => disconnect((c) => c.companyId === companyId)
 export const closeAll = () => disconnect(() => true)
