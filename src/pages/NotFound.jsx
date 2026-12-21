@@ -9,7 +9,7 @@ export default function NotFound() {
         <ThemeToggle />
       </div>
       <Logo className="mb-10" />
-      <p className="page-title text-8xl font-extrabold">404</p>
+      <p className="page-title text-9xl text-accent">404</p>
       <h1 className="mt-4 text-2xl font-bold">This page doesn't exist</h1>
       <p className="mt-2 max-w-sm text-muted">The link may be broken, or the page may have moved.</p>
       <Link to="/" className="btn-primary mt-8">

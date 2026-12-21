@@ -3,9 +3,11 @@ import gsap from 'gsap'
 import { prefersReducedMotion } from '../../utils/motion'
 import Icon from './Icon'
 
-// A number with a label. alert turns it red when the number is not zero.
+// A small label over a big serif number, in a soft tile.
+//   tone: 'plain' (white card), 'soft' (lavender gradient) or 'hero' (indigo, white text)
+//   alert: the number turns red when it is not zero
 // The number counts up when it appears or changes.
-export default function StatCard({ label, value, icon, alert = false, className = '' }) {
+export default function StatCard({ label, value, icon, alert = false, tone = 'plain', className = '' }) {
   const shown = useRef(0)
   const [display, setDisplay] = useState(0)
 
@@ -29,19 +31,16 @@ export default function StatCard({ label, value, icon, alert = false, className 
     return () => tween.kill()
   }, [value])
 
+  const red = alert && value > 0
+  const toneClass = { plain: 'card', soft: 'tile-soft', hero: 'tile-hero' }[tone]
+
   return (
-    <div className={`card flex items-center gap-4 p-4 sm:p-5 ${className}`}>
-      <span
-        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg ${
-          alert && value > 0 ? 'bg-rose-500/12 text-rose-700 dark:text-rose-300' : 'bg-accent-soft text-accent'
-        }`}
-      >
-        <Icon name={icon} className="h-5 w-5" />
-      </span>
-      <div className="min-w-0">
-        <p className="text-2xl font-extrabold leading-none">{display}</p>
-        <p className="mt-1.5 truncate text-sm text-muted">{label}</p>
+    <div className={`${toneClass} flex min-h-32 flex-col justify-between gap-4 p-5 transition hover:brightness-[1.03] ${className}`}>
+      <div className="flex items-start justify-between gap-3">
+        <p className="eyebrow">{label}</p>
+        {icon && <Icon name={icon} className={`h-4 w-4 shrink-0 ${tone === 'hero' ? 'text-white/80' : red ? 'text-rose-600 dark:text-rose-300' : 'text-muted'}`} />}
       </div>
+      <p className={`figure text-5xl ${red ? 'text-rose-600 dark:text-rose-300' : ''}`}>{display}</p>
     </div>
   )
 }

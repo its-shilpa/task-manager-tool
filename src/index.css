@@ -5,22 +5,31 @@
 
 /* ------------------------------------------------------------------
    Theme tokens. Change colours here and the whole app follows.
+   Look: light and airy, navy ink, soft lavender tiles, big serif numbers.
    ------------------------------------------------------------------ */
 :root {
-  --app: #edf2f6;
+  --app: #f5f6fb;
   --surface: #ffffff;
-  --surface-2: #e8eef3;
-  --line: #d0dbe4;
-  --fg: #0a1621;
-  --muted: #4f6171;
+  --surface-2: #eef0f8; /* soft tiles inside cards */
+  --line: #e2e5f0;
+  --fg: #161b47; /* navy ink */
+  --muted: #5a6085;
 
   /* The one accent colour: links, active items, charts */
-  --accent: #0062cc;
+  --accent: #3d48d1;
   --accent-ink: #ffffff; /* text on the accent */
-  --accent-soft: rgba(0, 98, 204, 0.1);
-  /* Main buttons, page titles and the logo */
-  --gradient: linear-gradient(100deg, #0062cc, #7c3aed);
-  --grid: rgba(10, 60, 100, 0.09);
+  --accent-soft: rgba(61, 72, 209, 0.08);
+
+  /* Main buttons and the logo: navy into indigo */
+  --gradient: linear-gradient(120deg, #161b47, #3d48d1);
+  --gradient-ink: #ffffff;
+  /* Hero tiles: indigo with a lavender glow, white text */
+  --hero: radial-gradient(circle at 88% 8%, rgba(214, 208, 255, 0.75), transparent 48%),
+    linear-gradient(135deg, #4f59dc, #2b36b8);
+  /* Soft lavender tile, navy text */
+  --hero-soft: linear-gradient(135deg, #e4e2fd, #c3c4f6);
+  --chart: #8d94ee; /* bars and rings */
+  --chart-rest: #dcdcfa; /* the empty part of a ring */
 
   /* Task status. Checked for colour blindness in the order of the status bar. */
   --s-completed: #00a37f;
@@ -29,24 +38,30 @@
   --s-new: #257de0;
   --s-failed: #d92f4b;
 
-  --ring: rgba(0, 98, 204, 0.4);
-  --shadow: 0 1px 2px rgba(10, 30, 50, 0.05);
+  --ring: rgba(61, 72, 209, 0.35);
+  --shadow: 0 1px 2px rgba(22, 27, 71, 0.04), 0 12px 32px -16px rgba(22, 27, 71, 0.12);
   color-scheme: light;
 }
 
 .dark {
-  --app: #050b12;
-  --surface: #0b151f;
-  --surface-2: #13212e;
-  --line: #1f3242;
-  --fg: #e6f1f8;
-  --muted: #8ba1b3;
+  --app: #0a0d24;
+  --surface: #11153a;
+  --surface-2: #191e4a;
+  --line: #262c5e;
+  --fg: #eceefe;
+  --muted: #a0a5d2;
 
-  --accent: #45c8ff;
-  --accent-ink: #03131d;
-  --accent-soft: rgba(69, 200, 255, 0.12);
-  --gradient: linear-gradient(100deg, #45c8ff, #a78bfa);
-  --grid: rgba(110, 190, 235, 0.09);
+  --accent: #9aa3ff;
+  --accent-ink: #0a0d24;
+  --accent-soft: rgba(154, 163, 255, 0.12);
+
+  --gradient: linear-gradient(120deg, #c9ccff, #8d97fb);
+  --gradient-ink: #0a0d24;
+  --hero: radial-gradient(circle at 88% 8%, rgba(190, 180, 255, 0.35), transparent 48%),
+    linear-gradient(135deg, #3f49c9, #232b8f);
+  --hero-soft: linear-gradient(135deg, #2c3278, #1e2360);
+  --chart: #8d97fb;
+  --chart-rest: #262c5e;
 
   --s-completed: #00a888;
   --s-active: #d28e05;
@@ -54,14 +69,15 @@
   --s-new: #338ced;
   --s-failed: #eb5a6e;
 
-  --ring: rgba(69, 200, 255, 0.5);
+  --ring: rgba(154, 163, 255, 0.45);
   --shadow: none;
   color-scheme: dark; /* also fixes native <select> popups on dark */
 }
 
-/* Makes bg-app, bg-surface, text-fg, border-line ... available as utilities */
+/* Makes bg-app, bg-surface, text-fg, border-line, font-serif ... available as utilities */
 @theme inline {
   --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
   --color-app: var(--app);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
@@ -71,7 +87,6 @@
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
   --color-accent-soft: var(--accent-soft);
-  --font-display: var(--font-sans);
 }
 
 @layer base {
@@ -80,19 +95,22 @@
   }
   body {
     margin: 0;
-    background-color: var(--app);
-    /* Fine dot grid, like drafting paper on a control panel */
-    background-image: radial-gradient(var(--grid) 1px, transparent 1px);
-    background-size: 22px 22px;
-    background-attachment: fixed;
+    /* A faint lavender light from the top right */
+    background:
+      radial-gradient(ellipse 60% 40% at 100% 0%, var(--accent-soft), transparent 70%) fixed,
+      var(--app);
     color: var(--fg);
     font-family: var(--font-sans);
     transition: background-color 0.25s ease, color 0.25s ease;
   }
   h1,
   h2 {
-    font-family: var(--font-display);
-    letter-spacing: -0.025em;
+    letter-spacing: -0.02em;
+  }
+  /* The serif has one weight: never fake a bold one */
+  .font-serif {
+    font-synthesis: none;
+    letter-spacing: -0.01em;
   }
   :focus-visible {
     outline: 2px solid var(--ring);
@@ -101,68 +119,105 @@
 }
 
 @layer components {
+  /* Page and section titles: large serif in navy ink */
   .page-title {
-    font-family: var(--font-display);
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-synthesis: none;
+    letter-spacing: -0.01em;
+    line-height: 1.05;
   }
 
-  /* Gradient text, for large text only */
-  .page-title,
-  .text-gradient {
-    width: fit-content; /* so the colours span the words, not the whole row */
-    max-width: 100%;
-    padding-bottom: 0.1em; /* keeps the tails of g and y from being cut off */
-    color: transparent;
-    background: var(--gradient);
-    -webkit-background-clip: text;
-    background-clip: text;
+  /* Small label above a number or title: CASH RUNWAY */
+  .eyebrow {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--muted);
   }
 
-  /* Corner brackets: marks the one main panel of a page */
-  .hud {
+  /* Big serif number in a tile */
+  .figure {
+    font-family: var(--font-serif);
+    font-synthesis: none;
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    font-variant-numeric: lining-nums;
+  }
+
+  .card {
+    border-radius: 1.25rem;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+  }
+
+  /* Soft tile without a border, for numbers inside or beside cards */
+  .tile {
+    border-radius: 1.25rem;
+    background: var(--surface-2);
+  }
+
+  /* Indigo hero tile with fine map lines. Its text is white. */
+  .tile-hero,
+  .tile-soft {
     position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: 1.25rem;
   }
-  .hud::before,
-  .hud::after {
+  .tile-hero {
+    background: var(--hero);
+    color: #ffffff;
+  }
+  .tile-hero .eyebrow {
+    color: rgba(255, 255, 255, 0.92);
+  }
+  .tile-soft .eyebrow {
+    color: color-mix(in srgb, var(--fg) 80%, transparent);
+  }
+  .tile-soft {
+    background: var(--hero-soft);
+    color: var(--fg);
+  }
+  .tile-hero::before,
+  .tile-soft::before {
     content: "";
     position: absolute;
-    width: 18px;
-    height: 18px;
-    border: 2px solid var(--accent);
+    inset: 0;
+    z-index: -1;
     pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='320' viewBox='0 0 480 320'%3E%3Cg fill='none' stroke='white' stroke-width='1'%3E%3Cpath d='M0 70 150 45 280 110 480 70M0 200 120 175 250 230 370 185 480 200M0 285 190 270 480 285M70 0 95 150 70 320M260 0 280 110 250 230 260 320M400 0 370 185 400 320M150 45 250 230M95 150 280 110'/%3E%3Ccircle cx='280' cy='110' r='3'/%3E%3Ccircle cx='370' cy='185' r='3'/%3E%3Ccircle cx='95' cy='150' r='2'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 480px 320px;
+    opacity: 0.28;
   }
-  .hud::before {
-    top: -1px;
-    left: -1px;
-    border-right: 0;
-    border-bottom: 0;
-    border-top-left-radius: 0.75rem;
+  .tile-soft::before {
+    opacity: 0.6;
   }
-  .hud::after {
-    right: -1px;
-    bottom: -1px;
-    border-top: 0;
-    border-left: 0;
-    border-bottom-right-radius: 0.75rem;
+  .dark .tile-soft::before {
+    opacity: 0.12;
   }
 
-  /* Primary button */
+  /* Primary button: navy pill */
   .btn-primary {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
     border: 1px solid transparent;
-    border-radius: 0.5rem;
-    padding: 0.55rem 1rem;
+    border-radius: 999px;
+    padding: 0.6rem 1.15rem;
     font-size: 0.875rem;
-    font-weight: 700;
-    color: var(--accent-ink);
+    font-weight: 600;
+    color: var(--gradient-ink);
     cursor: pointer;
     background: var(--gradient) border-box;
     transition: transform 0.15s ease, filter 0.2s ease, box-shadow 0.2s ease;
   }
   .btn-primary:hover {
-    filter: brightness(1.08);
+    filter: brightness(1.12);
     box-shadow: 0 0 0 4px var(--accent-soft);
   }
   .btn-primary:active {
@@ -179,15 +234,15 @@
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    border-radius: 0.5rem;
+    border-radius: 999px;
     border: 1px solid var(--line);
     background: var(--surface);
-    padding: 0.55rem 0.9rem;
+    padding: 0.55rem 1rem;
     font-size: 0.875rem;
     font-weight: 600;
     color: var(--fg);
     cursor: pointer;
-    transition: background-color 0.2s ease, transform 0.15s ease;
+    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
   }
   .btn-ghost:hover {
     border-color: var(--accent);
@@ -203,10 +258,10 @@
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    border-radius: 0.5rem;
+    border-radius: 999px;
     border: 1px solid rgba(244, 63, 94, 0.35);
-    background: rgba(244, 63, 94, 0.1);
-    padding: 0.55rem 0.9rem;
+    background: rgba(244, 63, 94, 0.08);
+    padding: 0.55rem 1rem;
     font-size: 0.875rem;
     font-weight: 600;
     color: #e11d48;
@@ -214,7 +269,7 @@
     transition: background-color 0.2s ease, transform 0.15s ease;
   }
   .btn-danger:hover {
-    background: rgba(244, 63, 94, 0.18);
+    background: rgba(244, 63, 94, 0.16);
   }
   .btn-danger:active {
     transform: scale(0.97);
@@ -226,7 +281,7 @@
   /* Inputs, selects, textareas */
   .field {
     width: 100%;
-    border-radius: 0.5rem;
+    border-radius: 0.75rem;
     border: 1px solid var(--line);
     background: var(--surface);
     padding: 0.7rem 0.9rem;
@@ -242,13 +297,6 @@
     outline: none;
     border-color: var(--accent);
     box-shadow: 0 0 0 3px var(--ring);
-  }
-
-  .card {
-    border-radius: 0.75rem;
-    border: 1px solid var(--line);
-    background: var(--surface);
-    box-shadow: var(--shadow);
   }
 }
 

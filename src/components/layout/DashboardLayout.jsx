@@ -82,16 +82,16 @@ export default function DashboardLayout() {
           </button>
         </div>
 
-        <nav className="mt-8 flex flex-1 flex-col gap-1 overflow-y-auto" aria-label="Main">
+        <nav className="mt-10 flex flex-1 flex-col gap-1 overflow-y-auto" aria-label="Main">
           {linksFor(auth).map((link) => (
             <NavLink
               key={link.to}
               to={link.to}
               onClick={closeMenu}
               className={({ isActive }) =>
-                `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold transition ${
+                `flex items-center gap-3 rounded-full px-4 py-2.5 text-sm font-semibold transition ${
                   isActive
-                    ? 'bg-accent-soft text-fg shadow-[inset_3px_0_0_var(--accent)]'
+                    ? 'bg-accent-soft text-accent'
                     : 'text-muted hover:bg-surface-2 hover:text-fg'
                 }`
               }
@@ -107,7 +107,7 @@ export default function DashboardLayout() {
           ))}
         </nav>
 
-        <div className="rounded-xl border border-line bg-surface-2 p-3">
+        <div className="tile p-3">
           <Link to="/account" onClick={closeMenu} className="flex items-center gap-3" title="My account">
             <Avatar name={currentUser.name} />
             <div className="min-w-0">
@@ -133,7 +133,7 @@ export default function DashboardLayout() {
           >
             <Icon name="menu" />
           </button>
-          <p className="truncate font-bold">{company?.name || currentUser.companyName || 'Operix platform'}</p>
+          <p className="truncate font-serif text-2xl">{company?.name || currentUser.companyName || 'Operix platform'}</p>
           {company && (
             <button type="button" onClick={leaveCompany} className="btn-ghost shrink-0 px-3 py-1.5 text-xs">
               Close company

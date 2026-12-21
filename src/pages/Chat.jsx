@@ -24,7 +24,7 @@ export default function Chat() {
     <div className="card flex h-[calc(100dvh-7rem)] overflow-hidden lg:h-[calc(100dvh-8rem)]">
       {/* Conversations. On a phone either the list or one chat is visible. */}
       <aside className={`w-full shrink-0 overflow-y-auto border-line md:block md:w-72 md:border-r ${id ? 'hidden' : ''}`}>
-        <h1 className="page-title px-4 pt-4 text-2xl font-extrabold">Messages</h1>
+        <h1 className="page-title px-4 pt-4 text-3xl">Messages</h1>
         {!isSuper && (
           <div className="p-4 pb-0">
             <select

@@ -62,8 +62,8 @@ export default function Companies() {
     >
       {platform.data && (
         <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-          <StatCard label="Active companies" value={platform.data.counts.companies} icon="building" />
-          <StatCard label="People" value={platform.data.counts.people} icon="users" />
+          <StatCard label="Active companies" value={platform.data.counts.companies} icon="building" tone="hero" />
+          <StatCard label="People" value={platform.data.counts.people} icon="users" tone="soft" />
           <StatCard label="Tasks" value={platform.data.counts.total} icon="clipboard" />
           <StatCard label="Overdue" value={platform.data.counts.overdue} icon="alert" alert />
         </div>

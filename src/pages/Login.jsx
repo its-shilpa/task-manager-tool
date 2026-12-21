@@ -56,21 +56,18 @@ export default function Login() {
   return (
     <div ref={scope} className="grid min-h-screen lg:grid-cols-2">
       {/* Left: brand panel (large screens only) */}
-      <section className="relative hidden overflow-hidden border-r border-line bg-surface p-12 lg:flex lg:flex-col lg:justify-between">
-
-        <div className="relative" data-hero>
-          <Logo />
-        </div>
+      <section className="tile-hero m-4 hidden p-12 lg:flex lg:flex-col lg:justify-between">
+        <p className="eyebrow" data-hero>Tasks, teams and chat in one place</p>
 
         <div className="relative max-w-md">
-          <h1 data-hero className="text-gradient text-5xl font-bold leading-tight">
+          <h1 data-hero className="page-title text-6xl">
             Know who is doing what, and what is done.
           </h1>
-          <p data-hero className="mt-4 text-lg text-muted">
+          <p data-hero className="mt-5 text-lg text-white/85">
             Assign work, follow progress, and close tasks without chasing anyone.
           </p>
 
-          <div className="hud card mt-10 space-y-3 p-5">
+          <div className="card mt-10 space-y-3 p-5 text-fg">
             {PREVIEW_ROWS.map((row) => (
               <div
                 key={row.title}
@@ -84,7 +81,7 @@ export default function Login() {
           </div>
         </div>
 
-        <p className="relative text-sm text-muted">One workspace for your whole company.</p>
+        <p className="text-sm text-white/80">One workspace for your whole company.</p>
       </section>
 
       {/* Right: form */}
@@ -94,9 +91,9 @@ export default function Login() {
         </div>
 
         <div data-card className="w-full max-w-md">
-          <Logo className="mb-8 lg:hidden" />
+          <Logo className="mb-10" />
 
-          <h2 className="page-title text-3xl font-extrabold tracking-tight sm:text-4xl">Welcome back</h2>
+          <h2 className="page-title text-5xl">Welcome back</h2>
           <p className="mt-2 text-muted">Log in with the account you got from your admin.</p>
 
           <form onSubmit={handleSubmit} className="card mt-8 space-y-5 p-6 sm:p-7">
