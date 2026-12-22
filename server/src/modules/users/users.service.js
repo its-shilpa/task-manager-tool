@@ -2,6 +2,7 @@ import { createTemporaryPassword, hashPassword } from '../auth/auth.service.js'
 
 // Create an account with a temporary password. The password is returned once,
 // to be shown to the admin. Only its hash is stored.
+
 export async function createUser(db, { companyId, name, email, role, position }) {
   const temporaryPassword = createTemporaryPassword()
   const { rows } = await db.query(
